@@ -255,46 +255,91 @@
             </section>
 
 
-            <!-- AI COACH -->
+            
+<!-- AI COACH -->
 
-            <section class="coach-section">
+<section class="coach-section">
 
-                <div class="coach-header">
+    <div class="coach-header">
 
-                    <div class="coach-icon">✦</div>
+        <div class="coach-icon">✦</div>
 
-                    <div>
-                        <p class="section-kicker">AI-POWERED INSIGHTS</p>
-                        <h2>AI Chess Coach</h2>
-                    </div>
+        <div>
+            <p class="section-kicker">AI-POWERED INSIGHTS</p>
+            <h2>AI Chess Coach</h2>
+        </div>
 
+    </div>
+
+    <!-- FLASH MESSAGES -->
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="ai-flash-message">
+                    {{ message }}
                 </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
 
+    <!-- GENERATE / REGENERATE BUTTON -->
+
+    <div class="ai-report-actions">
+
+        <form method="POST"
+              action="{{ url_for('generate_ai_report') }}">
+
+            <input type="hidden"
+                   name="game_url"
+                   value="{{ game.game_url }}">
+
+            <button type="submit" class="ai-generate-button">
 
                 {% if game.ai_report %}
-
-                    <div class="ai-report">
-                        {{ game.ai_report }}
-                    </div>
-
+                    ✦ Regenerate AI Report
                 {% else %}
-
-                    <div class="coach-empty">
-
-                        <div class="coach-empty-icon">✦</div>
-
-                        <h3>AI report not generated yet</h3>
-
-                        <p>
-                            Stockfish analysis is available below.
-                            An AI coaching report can be generated separately.
-                        </p>
-
-                    </div>
-
+                    ✦ Generate AI Report
                 {% endif %}
 
-            </section>
+            </button>
+
+        </form>
+
+        <p class="ai-report-status">
+            {% if game.ai_report %}
+                Your coaching report is saved.
+            {% else %}
+                Stockfish analysis is ready. Generate your personalized coaching report.
+            {% endif %}
+        </p>
+
+    </div>
+
+    <!-- AI REPORT -->
+
+    {% if game.ai_report %}
+
+        <div class="ai-report" id="ai-report-content">{{ game.ai_report }}</div>
+
+    {% else %}
+
+        <div class="coach-empty">
+
+            <div class="coach-empty-icon">✦</div>
+
+            <h3>Ready for your coaching report?</h3>
+
+            <p>
+                Let AI examine your critical moves, explain Stockfish's
+                recommendations, and suggest practical ways to improve.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</section>
 
 
             <!-- MOVE ANALYSIS -->
@@ -582,6 +627,27 @@
     </main>
 
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const report = document.getElementById("ai-report-content");
+
+    if (report && window.marked && window.DOMPurify) {
+
+        const markdown = report.textContent;
+
+        const renderedHTML = marked.parse(markdown);
+
+        report.innerHTML = DOMPurify.sanitize(renderedHTML);
+    }
+
+});
+</script>
+
 
 </body>
 </html>

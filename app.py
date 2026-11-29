@@ -404,6 +404,70 @@ def analyse_pgn():
 
 
 # --------------------------------------------------
+# GENERATE / REGENERATE AI COACHING REPORT
+# --------------------------------------------------
+
+@app.route("/generate-ai-report", methods=["POST"])
+def generate_ai_report():
+
+    game_url = request.form.get("game_url", "").strip()
+
+    if not game_url:
+        flash("Game reference is missing.")
+        return redirect(url_for("index"))
+
+    try:
+        # Retrieve the saved game and Stockfish analysis.
+        game = get_game(game_url)
+
+        if not game:
+            flash("Game not found in database.")
+            return redirect(url_for("index"))
+
+        moves = get_moves_for_game(game_url)
+
+        if not moves:
+            flash("No Stockfish analysis found for this game.")
+            return redirect(url_for("game_detail", url=game_url))
+
+        # Reconstruct the data expected by the AI module.
+        user_color = game.get("user_color")
+
+        game_result = {
+            "username": game.get("username", "Unknown player"),
+            "white": game.get("white", "Unknown"),
+            "black": game.get("black", "Unknown"),
+            "result": game.get("result", "Unknown"),
+            "user_color": user_color,
+            "summary": create_summary(moves, user_color),
+            "analysis": moves,
+            "user_moves": [
+                move for move in moves
+                if not user_color or move.get("player") == user_color
+            ]
+        }
+
+        # Generate the AI coaching report using Groq.
+        report = explain_game_analysis(game_result)
+
+        # Save the report in SQLite.
+        update_ai_report(game_url, report)
+
+        flash("AI coaching report generated successfully!")
+
+    except Exception as error:
+
+        app.logger.exception("AI report generation failed")
+
+        flash(f"Could not generate AI report: {error}")
+
+    return redirect(
+        url_for("game_detail", url=game_url)
+    )
+
+
+
+# --------------------------------------------------
 # GAME DETAIL PAGE
 # --------------------------------------------------
 
