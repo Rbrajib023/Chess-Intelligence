@@ -1,0 +1,6 @@
+flask
+python-chess
+requests
+python-dotenv
+openai
+gunicorn
