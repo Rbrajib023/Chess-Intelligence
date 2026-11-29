@@ -12,11 +12,7 @@ BASE_DIR = os.path.dirname(
     os.path.dirname(os.path.abspath(__file__))
 )
 
-ENGINE_PATH = os.path.join(
-    BASE_DIR,
-    "engines",
-    "stockfish.exe"  # Change to your actual executable name
-)
+ENGINE_PATH = "/usr/games/stockfish"
 
 
 # ----------------------------------
